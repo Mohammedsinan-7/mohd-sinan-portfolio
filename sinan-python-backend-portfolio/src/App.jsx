@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Github, Linkedin, Mail, Phone,
+  ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Github, Linkedin, Mail, Phone,
   MapPin, Menu, X, Code2, Database, ShieldCheck, Container, Workflow,
   GraduationCap, BriefcaseBusiness, ExternalLink, FileText, Check
 } from 'lucide-react'
@@ -13,8 +13,7 @@ const profile = {
   phoneLink: '+971563508882',
   location: 'Al Ain, Abu Dhabi, UAE',
   linkedin: 'https://www.linkedin.com/in/mohammed-sinan-231980298',
-  // Add your GitHub profile URL here when ready.
-  github: '',
+  github: 'https://github.com/Mohammedsinan-7',
 }
 
 const skills = [
@@ -77,6 +76,27 @@ const projects = [
       'Added role-based solver/manual permissions, scheduled Celery Beat cleanup of unsaved cases, and combined solver/user audit logs with Excel (openpyxl) export.',
     ],
   },
+  {
+    number: '06', name: 'EnerVue', type: 'Real-Time Mobile App · Jun – Aug 2024',
+    description: 'A Flutter-based Android app integrating real-time energy data via Socket.IO and Firebase Auth for appliance monitoring, anomaly detection and cost insights.',
+    stack: ['Flutter', 'Firebase Auth', 'Socket.IO', 'NILM', 'Android'],
+    points: [
+      'Implemented Firebase Auth email/password login with loading states and error handling.',
+      'Built a live Socket.IO dashboard tracking active/inactive appliances, consumption metrics and weekly usage charts.',
+      'Added per-appliance anomaly detection, push notification alerts for usage thresholds and weekly anomaly charts.',
+      'Integrated regional-rate cost estimation, report generation and customizable UI themes.',
+    ],
+    screenshots: [
+      { src: '/projects/enervue/dashboard.jpg', alt: 'EnerVue live consumption dashboard', caption: 'Live Consumption Dashboard' },
+      { src: '/projects/enervue/appliance-details.jpg', alt: 'EnerVue appliance consumption details', caption: 'Appliance Stats & Weekly Chart' },
+      { src: '/projects/enervue/anomaly-alerts.jpg', alt: 'EnerVue anomaly detection alerts', caption: 'Real-Time Anomaly Alerts' },
+      { src: '/projects/enervue/weekly-anomalies.jpg', alt: 'EnerVue weekly anomaly chart', caption: 'Weekly Anomaly Detections' },
+    ],
+    links: [
+      { label: 'Flutter Repo', url: 'https://github.com/Mohammedsinan-7/EnervueFlutter' },
+      { label: 'NILM Repo', url: 'https://github.com/Mohammedsinan-7/EnervueNILM' },
+    ],
+  },
 ]
 
 const experience = [
@@ -99,9 +119,25 @@ function SectionHeading({ eyebrow, title, text }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAllProjects, setShowAllProjects] = useState(false)
+  const [lightbox, setLightbox] = useState(null)
   const nav = ['Projects', 'Experience', 'Skills', 'Education', 'Contact']
   const closeMenu = () => setMenuOpen(false)
   const visibleProjects = showAllProjects ? projects : projects.slice(0, 4)
+
+  useEffect(() => {
+    if (!lightbox) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightbox(null)
+      if (e.key === 'ArrowRight') {
+        setLightbox(prev => prev && ({ ...prev, index: (prev.index + 1) % prev.items.length }))
+      }
+      if (e.key === 'ArrowLeft') {
+        setLightbox(prev => prev && ({ ...prev, index: (prev.index - 1 + prev.items.length) % prev.items.length }))
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightbox])
 
   return (
     <div className="min-h-screen bg-[#080b12] text-slate-100">
@@ -165,7 +201,31 @@ function App() {
               <h3>{project.name}</h3>
               <p className="project-description">{project.description}</p>
               <ul className="project-points">{project.points.map(point => <li key={point}>{point}</li>)}</ul>
+              {project.screenshots && (
+                <div className="project-shots" aria-label={`${project.name} screenshots`}>
+                  {project.screenshots.map((shot, idx) => (
+                    <button
+                      type="button"
+                      key={shot.src}
+                      className="shot-thumb"
+                      onClick={() => setLightbox({ items: project.screenshots, index: idx, title: project.name })}
+                      aria-label={`View ${shot.caption}`}
+                    >
+                      <img src={shot.src} alt={shot.alt} loading="lazy"/>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="tag-list">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
+              {project.links && (
+                <div className="project-links">
+                  {project.links.map(link => (
+                    <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
+                      <Github size={13}/> {link.label} <ArrowUpRight size={13}/>
+                    </a>
+                  ))}
+                </div>
+              )}
             </article>)}
           </div>
           {projects.length > 4 && (
@@ -252,7 +312,7 @@ function App() {
             <a className="contact-card" href={`mailto:${profile.email}`}><span><Mail size={20}/></span><small>EMAIL</small><strong>{profile.email}</strong><ArrowUpRight className="contact-arrow" size={17}/></a>
             <a className="contact-card" href={`tel:${profile.phoneLink}`}><span><Phone size={20}/></span><small>PHONE</small><strong>{profile.phoneDisplay}</strong><ArrowUpRight className="contact-arrow" size={17}/></a>
             <a className="contact-card" href={profile.linkedin} target="_blank" rel="noreferrer"><span><Linkedin size={20}/></span><small>LINKEDIN</small><strong>mohammed-sinan-231980298</strong><ArrowUpRight className="contact-arrow" size={17}/></a>
-            {profile.github && <a className="contact-card" href={profile.github} target="_blank" rel="noreferrer"><span><Github size={20}/></span><small>GITHUB</small><strong>GitHub profile</strong><ArrowUpRight className="contact-arrow" size={17}/></a>}
+            {profile.github && <a className="contact-card" href={profile.github} target="_blank" rel="noreferrer"><span><Github size={20}/></span><small>GITHUB</small><strong>Mohammedsinan-7</strong><ArrowUpRight className="contact-arrow" size={17}/></a>}
           </div>
         </section>
       </main>
@@ -262,6 +322,50 @@ function App() {
         <p>Designed & built with care. © {new Date().getFullYear()} Mohammed Sinan.</p>
         <a href="#home" className="back-top">BACK TO TOP ↑</a>
       </footer>
+
+      {lightbox && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${lightbox.title} screenshot preview`}
+          onClick={() => setLightbox(null)}
+        >
+          <div className="lightbox-dialog" onClick={e => e.stopPropagation()}>
+            <button
+              type="button"
+              className="lightbox-close"
+              aria-label="Close preview"
+              onClick={() => setLightbox(null)}
+            >
+              <X size={20}/>
+            </button>
+            <button
+              type="button"
+              className="lightbox-nav prev"
+              aria-label="Previous screenshot"
+              onClick={() => setLightbox(prev => ({ ...prev, index: (prev.index - 1 + prev.items.length) % prev.items.length }))}
+            >
+              <ChevronLeft size={22}/>
+            </button>
+            <figure className="lightbox-figure">
+              <img src={lightbox.items[lightbox.index].src} alt={lightbox.items[lightbox.index].alt}/>
+              <figcaption>
+                <strong>{lightbox.items[lightbox.index].caption}</strong>
+                <span>{lightbox.index + 1} / {lightbox.items.length}</span>
+              </figcaption>
+            </figure>
+            <button
+              type="button"
+              className="lightbox-nav next"
+              aria-label="Next screenshot"
+              onClick={() => setLightbox(prev => ({ ...prev, index: (prev.index + 1) % prev.items.length }))}
+            >
+              <ChevronRight size={22}/>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
