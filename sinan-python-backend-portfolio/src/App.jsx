@@ -151,7 +151,12 @@ function App() {
           <>
             <section id="home" className="hero section-wrap">
               <div className="hero-copy">
-                <div className="availability"><span className="pulse-dot"/> PYTHON BACKEND DEVELOPER</div>
+                <div className="hero-intro">
+                  <div className="hero-avatar">
+                    <img src="/profile.jpg" alt={profile.name}/>
+                  </div>
+                  <div className="availability"><span className="pulse-dot"/> PYTHON BACKEND DEVELOPER</div>
+                </div>
                 <h1>Hi, I'm<br/><span className="gradient-text">Mohammed Sinan</span></h1>
                 <p className="hero-lead">A Python Backend Developer focused on building secure REST APIs, practical business platforms and scalable backend services.</p>
                 <div className="hero-actions">
